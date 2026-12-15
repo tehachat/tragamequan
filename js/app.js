@@ -346,10 +346,12 @@
      Các hằng số phải khớp firestore.rules. */
   var IDLE_GAP_MS=600000,IDLE_MOD=100,IDLE_HIT=25,IDLE_XP=10,IDLE_XEN=0.25;
   var idleLast=0,idleTried=0,idleBusy=false,idleBack=0;
+   // Khoảng cách giữa 2 nhịp treo (ms). Phải khớp idleGap() trong firestore.rules: gắn zkm thì 600 - 40*cấp giây.
+  function idleGap(){return (me.p==='zkm'&&me.peff>0)?(600-40*me.peff)*1000:IDLE_GAP_MS}  
   function idleTick(){
     if(!started||!me.uid||idleBusy||me.l>=MAX_LEVEL)return;
     var now=Date.now();
-    if(now<idleBack||now-idleLast<IDLE_GAP_MS+15000)return;
+    if(now<idleBack||now-idleLast<idleGap()+15000)return;
     idleBusy=true;
     fs.doc('accounts/'+me.uid).update({lastIdle:firebase.firestore.FieldValue.serverTimestamp()})
       .catch(function(e){idleBack=Date.now()+120000;console.error('idle nhịp lỗi:',e&&e.code)})
